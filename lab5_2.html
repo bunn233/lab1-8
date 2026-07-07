@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 5.2: ระบบคำนวณค่าส่ง</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            margin: 40px;
+        }
+        .shipping-container {
+            max-width: 480px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin: 0 auto;
+        }
+        h2 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #475569;
+        }
+        input[type="number"], select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+        .free-shipping-note {
+            font-size: 13px;
+            color: #059669;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #2563eb;
+        }
+        #result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            display: none;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 15px;
+            color: #334155;
+        }
+        .total-row {
+            border-top: 2px dashed #cbd5e1;
+            padding-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+        .badge-free {
+            background-color: #d1fae5;
+            color: #065f46;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="shipping-container">
+    <h2>🚚 ระบบคำนวณค่าจัดส่ง (Lab 5_2)</h2>
+    
+    <form id="shippingForm">
+        <div class="form-group">
+            <label for="productPrice">ราคารวมสินค้า (บาท):</label>
+            <input type="number" id="productPrice" min="0" placeholder="กรอกราคาสินค้า" required>
+            <div class="free-shipping-note">✨ โปรโมชัน: ซื้อครบ 500 บาท ส่งฟรีทุกรูปแบบ!</div>
+        </div>
+
+        <div class="form-group">
+            <label for="shippingMethod">รูปแบบการจัดส่ง:</label>
+            <select id="shippingMethod">
+                <option value="50">EMS (50 บาท)</option>
+                <option value="30">ลงทะเบียน (30 บาท)</option>
+                <option value="15">ธรรมดา (15 บาท)</option>
+            </select>
+        </div>
+
+        <button type="button" onclick="calculateShipping()">คำนวณราคาสุทธิ</button>
+    </form>
+
+    <div id="result-box">
+        <div class="result-row">
+            <span>ราคาสินค้า:</span>
+            <span><span id="res-price">0</span> บาท</span>
+        </div>
+        <div class="result-row">
+            <span>ค่าจัดส่ง:</span>
+            <span id="res-shipping-wrapper"><span id="res-shipping">0</span> บาท</span>
+        </div>
+        <div class="result-row total-row">
+            <span>ยอดรวมรวมทั้งสิ้น:</span>
+            <span><span id="res-total">0</span> บาท</span>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculateShipping() {
+    let productPrice = parseFloat(document.getElementById('productPrice').value);
+    let shippingCost = parseFloat(document.getElementById('shippingMethod').value);
+    if (isNaN(productPrice) || productPrice < 0) {
+        alert("กรุณากรอกราคาสินค้าให้ถูกต้อง");
+        return;
+    }
+
+    let originalShippingCost = shippingCost;
+    let isFreeShipping = false;
+
+    if (productPrice >= 500) {
+        shippingCost = 0;
+        isFreeShipping = true;
+    }
+    let totalNet = productPrice + shippingCost;
+
+    document.getElementById('res-price').innerText = productPrice.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    
+    if (isFreeShipping) {
+        document.getElementById('res-shipping-wrapper').innerHTML = `<del style="color: #94a3b8;">${originalShippingCost} บาท</del> <span class="badge-free">ส่งฟรี!</span>`;
+    } else {
+        document.getElementById('res-shipping-wrapper').innerHTML = `<span>${shippingCost} บาท</span>`;
+    }
+    document.getElementById('res-total').innerText = totalNet.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById('result-box').style.display = 'block';
+}
+</script>
+
+</body>
+</html>

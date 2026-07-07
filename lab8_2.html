@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 8.2: ระบบขายสินค้าด้วย Loop 3 รูปแบบ</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            margin: 40px;
+            color: #334155;
+        }
+        .container {
+            max-width: 850px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin: 0 auto;
+        }
+        h2 { text-align: center; color: #1e293b; margin-bottom: 25px; }
+        h3 { color: #0f172a; border-left: 4px solid #3b82f6; padding-left: 10px; margin-top: 30px; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background-color: #1e293b; color: white; font-weight: 500; }
+        .text-right { text-align: right; }
+        
+        /* สไตล์ตารางสรุปผลท้ายตาราง */
+        .summary-row { font-weight: bold; background-color: #f8fafc; }
+        .text-danger { color: #ef4444; }
+        .text-success { color: #10b981; font-size: 16px; }
+        
+        .btn-calc {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .btn-calc:hover { background-color: #2563eb; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🛍️ ระบบสรุปยอดขายสินค้า (Lab 8_2)</h2>
+    
+    <button class="btn-calc" onclick="generateAllTables()">🔄 ประมวลผลและสร้างตารางแสดงผล</button>
+
+    <h3>1. ตารางสินค้าแสดงผลด้วย For Loop (หมวดหมู่: ไอที)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ชื่อสินค้า</th>
+                <th class="text-right">ราคาต่อชิ้น (บาท)</th>
+                <th class="text-right">จำนวนที่ซื้อ</th>
+                <th class="text-right">ราคารวม (บาท)</th>
+            </tr>
+        </thead>
+        <tbody id="forLoopTable">
+            <tr><td colspan="4" style="text-align:center; color:#94a3b8;">กดปุ่มด้านบนเพื่อประมวลผล</td></tr>
+        </tbody>
+    </table>
+
+    <h3>2. ตารางสินค้าแสดงผลด้วย While Loop (หมวดหมู่: เครื่องใช้ไฟฟ้า)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ชื่อสินค้า</th>
+                <th class="text-right">ราคาต่อชิ้น (บาท)</th>
+                <th class="text-right">จำนวนที่ซื้อ</th>
+                <th class="text-right">ราคารวม (บาท)</th>
+            </tr>
+        </thead>
+        <tbody id="whileLoopTable">
+            <tr><td colspan="4" style="text-align:center; color:#94a3b8;">กดปุ่มด้านบนเพื่อประมวลผล</td></tr>
+        </tbody>
+    </table>
+
+    <h3>3. ตารางสินค้าแสดงผลด้วย Do-While Loop (หมวดหมู่: แกดเจ็ต)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>ชื่อสินค้า</th>
+                <th class="text-right">ราคาต่อชิ้น (บาท)</th>
+                <th class="text-right">จำนวนที่ซื้อ</th>
+                <th class="text-right">ราคารวม (บาท)</th>
+            </tr>
+        </thead>
+        <tbody id="doWhileLoopTable">
+            <tr><td colspan="4" style="text-align:center; color:#94a3b8;">กดปุ่มด้านบนเพื่อประมวลผล</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+const cartA = [
+    { name: "💻 โน้ตบุ๊กสำหรับเล่นเกม", price: 25900, qty: 1 },
+    { name: "🖱️ เมาส์ไร้สายบลูทูธ", price: 890, qty: 2 }
+];
+
+const cartB = [
+    { name: "📺 สมาร์ททีวี 4K 43 นิ้ว", price: 7500, qty: 1 }
+];
+
+const cartC = [
+    { name: "🎧 หูฟังครอบหูไร้สาย", price: 1500, qty: 2 },
+    { name: "🔋 พาวเวอร์แบงก์ 20000mAh", price: 650, qty: 1 }
+];
+function generateAllTables() {
+    renderForLoopTable();
+    renderWhileLoopTable();
+    renderDoWhileLoopTable();
+}
+function calculateTotalsAndSummaryHtml(rawTotal) {
+    let discountPercent = 0;
+    if (rawTotal >= 10000) {
+        discountPercent = 10;
+    } else if (rawTotal >= 5000) {
+        discountPercent = 5;
+    }
+
+    let discount = rawTotal * (discountPercent / 100);
+    let totalAfterDiscount = rawTotal - discount;
+    let vat = totalAfterDiscount * 0.07;
+    let finalTotal = totalAfterDiscount + vat;
+    return `
+        <tr class="summary-row">
+            <td colspan="3" class="text-right">ราคารวมสินค้าทั้งหมด:</td>
+            <td class="text-right">${rawTotal.toFixed(2)} บาท</td>
+        </tr>
+        <tr class="summary-row text-danger">
+            <td colspan="3" class="text-right">ส่วนลดที่ได้รับ (${discountPercent}%):</td>
+            <td class="text-right">-${discount.toFixed(2)} บาท</td>
+        </tr>
+        <tr class="summary-row">
+            <td colspan="3" class="text-right">ภาษีมูลค่าเพิ่ม VAT (7%):</td>
+            <td class="text-right">${vat.toFixed(2)} บาท</td>
+        </tr>
+        <tr class="summary-row text-success">
+            <td colspan="3" class="text-right">ยอดเงินสุทธิที่ต้องชำระ:</td>
+            <td class="text-right">${finalTotal.toFixed(2)} บาท</td>
+        </tr>
+    `;
+}
+function renderForLoopTable() {
+    let html = "";
+    let rawTotal = 0;
+
+    for (let i = 0; i < cartA.length; i++) {
+        let itemTotal = cartA[i].price * cartA[i].qty;
+        rawTotal += itemTotal;
+        html += `
+            <tr>
+                <td><strong>${cartA[i].name}</strong></td>
+                <td class="text-right">${cartA[i].price.toFixed(2)}</td>
+                <td class="text-right">${cartA[i].qty}</td>
+                <td class="text-right">${itemTotal.toFixed(2)}</td>
+            </tr>
+        `;
+    }
+    
+    html += calculateTotalsAndSummaryHtml(rawTotal);
+    document.getElementById('forLoopTable').innerHTML = html;
+}
+function renderWhileLoopTable() {
+    let html = "";
+    let rawTotal = 0;
+    let i = 0;
+
+    while (i < cartB.length) {
+        let itemTotal = cartB[i].price * cartB[i].qty;
+        rawTotal += itemTotal;
+        html += `
+            <tr>
+                <td><strong>${cartB[i].name}</strong></td>
+                <td class="text-right">${cartB[i].price.toFixed(2)}</td>
+                <td class="text-right">${cartB[i].qty}</td>
+                <td class="text-right">${itemTotal.toFixed(2)}</td>
+            </tr>
+        `;
+        i++;
+    }
+
+    html += calculateTotalsAndSummaryHtml(rawTotal);
+    document.getElementById('whileLoopTable').innerHTML = html;
+}
+function renderDoWhileLoopTable() {
+    let html = "";
+    let rawTotal = 0;
+    let i = 0;
+
+    if (cartC.length > 0) {
+        do {
+            let itemTotal = cartC[i].price * cartC[i].qty;
+            rawTotal += itemTotal;
+            html += `
+                <tr>
+                    <td><strong>${cartC[i].name}</strong></td>
+                    <td class="text-right">${cartC[i].price.toFixed(2)}</td>
+                    <td class="text-right">${cartC[i].qty}</td>
+                    <td class="text-right">${itemTotal.toFixed(2)}</td>
+                </tr>
+            `;
+            i++;
+        } while (i < cartC.length);
+    }
+
+    html += calculateTotalsAndSummaryHtml(rawTotal);
+    document.getElementById('doWhileLoopTable').innerHTML = html;
+}
+</script>
+
+</body>
+</html>

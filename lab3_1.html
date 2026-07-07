@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab3_1 - คำนวณสินเชื่อบ้าน</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f2f2f2;
+}
+
+.container{
+    width:500px;
+    margin:30px auto;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.2);
+}
+
+h2{
+    text-align:center;
+}
+
+label{
+    display:block;
+    margin-top:12px;
+}
+
+input{
+    width:100%;
+    padding:8px;
+    margin-top:5px;
+    box-sizing:border-box;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    margin-top:20px;
+    background:#007bff;
+    color:white;
+    border:none;
+    cursor:pointer;
+    border-radius:5px;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+#result{
+    margin-top:20px;
+    background:#eef;
+    padding:15px;
+    border-radius:8px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+    font-size:14px;
+}
+
+table th,
+table td{
+    border:1px solid #ccc;
+    padding:8px;
+    text-align:center;
+}
+
+table th{
+    background:#007bff;
+    color:white;
+}
+
+table tr:nth-child(even){
+    background:#f9f9f9;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h2>โปรแกรมคำนวณสินเชื่อบ้าน</h2>
+
+<label>เงินเดือน (บาท)</label>
+<input type="number" id="salary">
+
+<label>วงเงินกู้ (บาท)</label>
+<input type="number" id="loanAmount">
+
+<label>อัตราดอกเบี้ยต่อปี (%)</label>
+<input type="number" id="interestRate" step="0.01">
+
+<label>ระยะเวลากู้ (ปี)</label>
+<input type="number" id="years">
+
+<button onclick="calculateLoan()">คำนวณ</button>
+
+<div id="result"></div>
+<div id="paymentTable"></div>
+
+</div>
+
+<script>
+
+function calculateLoan(){
+
+    let monthlySalary = parseFloat(document.getElementById("salary").value);
+    let loanAmount = parseFloat(document.getElementById("loanAmount").value);
+    let annualRate = parseFloat(document.getElementById("interestRate").value);
+    let years = parseInt(document.getElementById("years").value);
+
+    // Validation
+    if(
+        isNaN(monthlySalary) || monthlySalary<=0 ||
+        isNaN(loanAmount) || loanAmount<=0 ||
+        isNaN(annualRate) || annualRate<0 ||
+        isNaN(years) || years<=0
+    ){
+        alert("กรุณากรอกข้อมูลให้ถูกต้อง");
+        return;
+    }
+    let maxLoan = monthlySalary * 200;
+    if(loanAmount > maxLoan){
+        alert("วงเงินกู้สูงสุดคือ " + maxLoan.toFixed(2) + " บาท");
+        return;
+    }
+
+    let months = years * 12;
+
+    let monthlyRate = annualRate / 100 / 12;
+
+    let monthlyPayment;
+
+    if(monthlyRate == 0){
+        monthlyPayment = loanAmount / months;
+    }else{
+        monthlyPayment =
+        loanAmount *
+        (monthlyRate * Math.pow(1 + monthlyRate, months))
+        /
+        (Math.pow(1 + monthlyRate, months) - 1);
+    }
+
+    let totalPayment = monthlyPayment * months;
+
+    let totalInterest = totalPayment - loanAmount;
+
+    document.getElementById("result").innerHTML = `
+        <h3>ผลการคำนวณ</h3>
+
+        <p><b>เงินเดือน :</b> ${monthlySalary.toFixed(2)} บาท</p>
+
+        <p><b>วงเงินกู้ :</b> ${loanAmount.toFixed(2)} บาท</p>
+
+        <p><b>อัตราดอกเบี้ย :</b> ${annualRate.toFixed(2)} % ต่อปี</p>
+
+        <p><b>ระยะเวลากู้ :</b> ${years} ปี (${months} เดือน)</p>
+
+        <hr>
+
+        <p><b>ค่างวดรายเดือน :</b> ${monthlyPayment.toFixed(2)} บาท</p>
+
+        <p><b>ดอกเบี้ยรวม :</b> ${totalInterest.toFixed(2)} บาท</p>
+
+        <p><b>ยอดชำระทั้งหมด :</b> ${totalPayment.toFixed(2)} บาท</p>
+    `;
+let balance = loanAmount;
+let table = `
+<h3>ตารางผ่อนชำระ</h3>
+
+<table>
+<tr>
+    <th>งวด</th>
+    <th>ค่างวด</th>
+    <th>เงินต้น</th>
+    <th>ดอกเบี้ย</th>
+    <th>ยอดคงเหลือ</th>
+</tr>
+`;
+
+for(let i = 1; i <= months; i++){
+
+    let interest = balance * monthlyRate;
+    let principal = monthlyPayment - interest;
+    balance -= principal;
+
+    if(balance < 0){
+        balance = 0;
+    }
+
+    if(i % 12 === 0 || i === months){
+
+        table += `
+        <tr>
+            <td>${i}</td>
+            <td>${monthlyPayment.toFixed(2)}</td>
+            <td>${principal.toFixed(2)}</td>
+            <td>${interest.toFixed(2)}</td>
+            <td>${balance.toFixed(2)}</td>
+        </tr>
+        `;
+
+    }
+}
+
+table += "</table>";
+
+document.getElementById("paymentTable").innerHTML = table;
+}
+
+</script>
+
+</body>
+</html>

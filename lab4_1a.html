@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 4.1a: ฟอร์มเก็บข้อมูลส่วนตัว</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            padding: 30px;
+        }
+        .form-container {
+            max-width: 400px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin: 0 auto;
+        }
+        h2 { text-align: center; color: #333; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="text"], input[type="email"], input[type="tel"], select {
+            width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;
+        }
+        button {
+            width: 100%; padding: 10px; background-color: #007bff; color: white;
+            border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold;
+        }
+        button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>บันทึกข้อมูลส่วนตัว (Lab 4_1a)</h2>
+    <form id="profileForm">
+        <div class="form-group">
+            <label for="name">ชื่อ-นามสกุล:</label>
+            <input type="text" id="name" required placeholder="สมชาย ใจดี">
+        </div>
+        <div class="form-group">
+            <label for="email">อีเมล:</label>
+            <input type="email" id="email" required placeholder="somchai@email.com">
+        </div>
+        <div class="form-group">
+            <label for="phone">เบอร์โทรศัพท์:</label>
+            <input type="tel" id="phone" required placeholder="0812345678">
+        </div>
+        <div class="form-group">
+            <label for="theme">เลือก Theme หน้าเว็บ:</label>
+            <select id="theme">
+                <option value="light">☀️ Light Theme (โทนสว่าง)</option>
+                <option value="dark">🌙 Dark Theme (โทนเข้ม)</option>
+            </select>
+        </div>
+        <button type="submit">บันทึกข้อมูล</button>
+    </form>
+</div>
+
+<script>
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        localStorage.setItem('userData_name', document.getElementById('name').value);
+        localStorage.setItem('userData_email', document.getElementById('email').value);
+        localStorage.setItem('userData_phone', document.getElementById('phone').value);
+        localStorage.setItem('userData_theme', document.getElementById('theme').value);
+
+        alert('บันทึกข้อมูลสำเร็จแล้ว! กำลังนำคุณไปหน้าแสดงผล...');
+        window.location.href = 'lab4_1b.html';
+    });
+</script>
+
+</body>
+</html>

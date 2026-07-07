@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Lab3_2 คำนวณสินเชื่อรถยนต์</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:40px;
+}
+input{
+    width:220px;
+    padding:8px;
+    margin:5px 0;
+}
+button{
+    padding:10px 20px;
+    margin-top:10px;
+}
+table{
+    margin-top:20px;
+    border-collapse:collapse;
+    width:100%;
+}
+th,td{
+    border:1px solid #000;
+    padding:8px;
+    text-align:center;
+}
+</style>
+
+</head>
+<body>
+
+<h2>โปรแกรมคำนวณสินเชื่อรถยนต์</h2>
+
+<label>ราคารถ (บาท)</label><br>
+<input type="number" id="carPrice"><br>
+
+<label>เงินดาวน์ (บาท)</label><br>
+<input type="number" id="downPayment"><br>
+
+<label>อัตราดอกเบี้ย (%)</label><br>
+<input type="number" id="interestRate" value="3" step="0.1"><br>
+
+<label>ระยะเวลาผ่อน (เดือน)</label><br>
+<input type="number" id="months" value="60"><br>
+
+<button onclick="calculateLoan()">คำนวณ</button>
+
+<h3>ผลการคำนวณ</h3>
+
+<p id="loanAmount"></p>
+<p id="monthlyPayment"></p>
+<p id="totalPayment"></p>
+<p id="totalInterest"></p>
+
+<div id="paymentTable"></div>
+
+<script>
+
+function calculateLoan(){
+
+    let carPrice = parseFloat(document.getElementById("carPrice").value);
+    let downPayment = parseFloat(document.getElementById("downPayment").value);
+    let interestRate = parseFloat(document.getElementById("interestRate").value)/100/12;
+    let months = parseInt(document.getElementById("months").value);
+
+    let loanAmount = carPrice - downPayment;
+
+    let monthlyPayment =
+        (loanAmount * interestRate * Math.pow(1+interestRate,months)) /
+        (Math.pow(1+interestRate,months)-1);
+
+    let totalPayment = monthlyPayment * months;
+    let totalInterest = totalPayment - loanAmount;
+
+    document.getElementById("loanAmount").innerHTML =
+        "ยอดจัดไฟแนนซ์ : " + loanAmount.toFixed(2) + " บาท";
+
+    document.getElementById("monthlyPayment").innerHTML =
+        "ค่างวดต่อเดือน : " + monthlyPayment.toFixed(2) + " บาท";
+
+    document.getElementById("totalPayment").innerHTML =
+        "ยอดชำระทั้งหมด : " + totalPayment.toFixed(2) + " บาท";
+
+    document.getElementById("totalInterest").innerHTML =
+        "ดอกเบี้ยรวม : " + totalInterest.toFixed(2) + " บาท";
+
+    let balance = loanAmount;
+
+    let html = `
+    <table>
+    <tr>
+        <th>งวดที่</th>
+        <th>ค่างวด</th>
+        <th>เงินต้น</th>
+        <th>ดอกเบี้ย</th>
+        <th>ยอดคงเหลือ</th>
+    </tr>
+    `;
+
+    for(let i=1;i<=months;i++){
+
+        let interest = balance * interestRate;
+        let principal = monthlyPayment - interest;
+        balance -= principal;
+        if(i % 6 === 0 || i === months){
+
+            html += `
+            <tr>
+                <td>${i}</td>
+                <td>${monthlyPayment.toFixed(2)}</td>
+                <td>${principal.toFixed(2)}</td>
+                <td>${interest.toFixed(2)}</td>
+                <td>${Math.max(balance,0).toFixed(2)}</td>
+            </tr>
+            `;
+
+        }
+
+    }
+
+    html += "</table>";
+
+    document.getElementById("paymentTable").innerHTML = html;
+
+}
+
+</script>
+
+</body>
+</html>

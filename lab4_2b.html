@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 4.2b: หน้าแสดงข้อมูลในตะกร้า</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f9fa; padding: 30px; }
+        .cart-container { max-width: 500px; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin: 0 auto; border-top: 5px solid #ffc107; }
+        h2 { text-align: center; color: #343a40; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #dee2e6; }
+        th { background-color: #f1f3f5; color: #495057; }
+        .total-row { font-size: 18px; font-weight: bold; color: #dc3545; background-color: #fff3cd; }
+        .btn-back { display: block; text-align: center; background-color: #007bff; color: white; padding: 10px; text-decoration: none; border-radius: 5px; margin-top: 20px; font-weight: bold; }
+        .btn-back:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+
+<div class="cart-container">
+    <h2>ตะกร้าสินค้าของคุณ (Lab 4_2b)</h2>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>รายการสินค้า</th>
+                <th>ราคา/ชิ้น</th>
+                <th>จำนวน</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td id="prodName">ไม่มีสินค้าในตะกร้า</td>
+                <td><span id="prodPrice">0</span> บาท</td>
+                <td><span id="prodQty">0</span> ชิ้น</td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="2">ยอดรวมทั้งสิ้น</td>
+                <td><span id="totalPrice">0</span> บาท</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="lab4_2a.html" class="btn-back">🔙 กลับไปเลือกสินค้าเพิ่ม</a>
+</div>
+
+<script>
+    window.onload = function() {
+        let name = sessionStorage.getItem('cart_productName');
+        let price = parseFloat(sessionStorage.getItem('cart_price'));
+        let qty = parseInt(sessionStorage.getItem('cart_quantity'));
+
+        if (name && !isNaN(price) && !isNaN(qty)) {
+            let total = price * qty;
+
+            document.getElementById('prodName').innerText = name;
+            document.getElementById('prodPrice').innerText = price.toLocaleString();
+            document.getElementById('prodQty').innerText = qty;
+            document.getElementById('totalPrice').innerText = total.toLocaleString();
+        }
+    };
+</script>
+
+</body>
+</html>

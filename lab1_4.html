@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Register Form</title>
+</head>
+<body>
+
+    <h2>ฟอร์มสมัครสมาชิก</h2>
+
+    <form onsubmit="return validateForm()">
+
+        <label>ชื่อ</label><br>
+        <input type="text" id="name"><br><br>
+
+        <label>อีเมล</label><br>
+        <input type="text" id="email"><br><br>
+
+        <label>เบอร์โทร</label><br>
+        <input type="text" id="phone"><br><br>
+
+        <label>รหัสผ่าน</label><br>
+        <input type="password" id="password"><br><br>
+
+        <button type="submit">สมัครสมาชิก</button>
+
+    </form>
+
+    <script>
+        function validateForm() {
+
+            let name = document.getElementById("name").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let phone = document.getElementById("phone").value.trim();
+            let password = document.getElementById("password").value;
+
+            let errors = [];
+            if (name === "") {
+                errors.push("กรุณากรอกชื่อ");
+            }
+            if (email === "" || !email.includes("@")) {
+                errors.push("กรุณากรอกอีเมลให้ถูกต้อง");
+            }
+            if (!/^\d{10}$/.test(phone)) {
+                errors.push("กรุณากรอกเบอร์โทร 10 หลัก");
+            }
+            if (password.length < 6) {
+                errors.push("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+            }
+            if (errors.length > 0) {
+                alert(errors.join("\n"));
+                return false;
+            }
+            alert("สมัครสมาชิกสำเร็จ");
+            return true;
+        }
+    </script>
+
+</body>
+</html>

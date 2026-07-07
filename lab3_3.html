@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 3.3: โปรแกรมคำนวณค่าไฟฟ้า</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 40px;
+        }
+        .container {
+            max-width: 500px;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin: 0 auto;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-left: 5px solid #007bff;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>คำนวณอัตราค่าไฟฟ้า</h2>
+    
+    <div class="form-group">
+        <label for="prevUnit">เลขหน่วยไฟก่อนหน้า:</label>
+        <input type="number" id="prevUnit" placeholder="กรอกเลขหน่วยครั้งก่อน" min="0">
+    </div>
+    
+    <div class="form-group">
+        <label for="currentUnit">เลขหน่วยไฟปัจจุบัน:</label>
+        <input type="number" id="currentUnit" placeholder="กรอกเลขหน่วยครั้งนี้" min="0">
+    </div>
+    
+    <button type="button" onclick="calculateElectricity()">คำนวณค่าไฟฟ้า</button>
+
+    <div id="result" style="display: none;"></div>
+</div>
+
+<script>
+function calculateElectricity() {
+    let prevUnit = parseFloat(document.getElementById("prevUnit").value);
+    let currentUnit = parseFloat(document.getElementById("currentUnit").value);
+    if (isNaN(prevUnit) || isNaN(currentUnit)) {
+        alert("กรุณากรอกข้อมูลให้ครบถ้วนและถูกต้อง");
+        return;
+    }
+    if (currentUnit < prevUnit) {
+        alert("เลขหน่วยปัจจุบันต้องไม่น้อยกว่าเลขหน่วยก่อนหน้า");
+        return;
+    }
+
+    let usedUnit = currentUnit - prevUnit;
+    let ftRate = 0.65;
+    let energyCost = 0;
+    if (usedUnit <= 150) {
+        energyCost = usedUnit * 3.25;
+    } else if (usedUnit <= 400) {
+        energyCost = (150 * 3.25) + ((usedUnit - 150) * 4.22);
+    } else {
+        energyCost = (150 * 3.25) + (250 * 4.22) + ((usedUnit - 400) * 4.42);
+    }
+
+    let ftCost = usedUnit * ftRate;
+    let totalBeforeVat = energyCost + ftCost;
+    let vat = totalBeforeVat * 0.07;
+    let total = totalBeforeVat + vat;
+    let resultDiv = document.getElementById("result");
+    resultDiv.style.display = "block";
+    
+    resultDiv.innerHTML = `
+        <h4>สรุปค่าไฟฟ้า</h4>
+        <p>หน่วยที่ใช้: <strong>${usedUnit}</strong> หน่วย</p>
+        <p>ค่าพลังงานไฟฟ้า: <strong>${energyCost.toFixed(2)}</strong> บาท</p>
+        <p>ค่า Ft (${ftRate} บาท/หน่วย): <strong>${ftCost.toFixed(2)}</strong> บาท</p>
+        <p>รวมก่อนภาษี: <strong>${totalBeforeVat.toFixed(2)}</strong> บาท</p>
+        <p>ภาษีมูลค่าเพิ่ม 7%: <strong>${vat.toFixed(2)}</strong> บาท</p>
+        <hr>
+        <p style="font-size: 18px; color: #d9534f;"><strong>รวมทั้งสิ้น: ${total.toFixed(2)} บาท</strong></p>
+    `;
+}
+</script>
+
+</body>
+</html>

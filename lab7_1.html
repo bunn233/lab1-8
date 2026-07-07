@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 7.1: ระบบจัดการข้อมูลนักเรียน</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            margin: 40px;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 750px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin: 0 auto;
+        }
+        h2 {
+            text-align: center;
+            color: #0f172a;
+            margin-bottom: 25px;
+        }
+        .summary-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .card {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #3b82f6;
+        }
+        .card.success {
+            border-left-color: #10b981;
+            background: #f0fdf4;
+        }
+        .card-title {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+        .card-value {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background-color: #0f172a;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f8fafc;
+        }
+        .badge-a {
+            background-color: #d1fae5;
+            color: #065f46;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📊 ระบบจัดการข้อมูลนักเรียน (Lab 7_1)</h2>
+    
+    <div class="summary-box">
+        <div class="card">
+            <div class="card-title">📝 คะแนนเฉลี่ยของห้อง (Average)</div>
+            <div class="card-value"><span id="avgScore">0.00</span> คะแนน</div>
+        </div>
+        <div class="card success">
+            <div class="card-title">🏆 นักเรียนที่ได้เกรด A</div>
+            <div class="card-value" id="gradeAList">ไม่มี</div>
+        </div>
+    </div>
+
+    <h3>รายชื่อนักเรียนทั้งหมด</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>รหัสนักศึกษา</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>คะแนน</th>
+                <th>เกรด</th>
+            </tr>
+        </thead>
+        <tbody id="studentTableBody">
+            </tbody>
+    </table>
+</div>
+
+<script>
+const students = [
+    { id: "6601", name: "นายนที ใจกว้าง", score: 85, grade: "A" },
+    { id: "6602", name: "นางสาวศิริพร เรียนดี", score: 78, grade: "B" },
+    { id: "6603", name: "นายธนพล มุ่งมั่น", score: 92, grade: "A" },
+    { id: "6604", name: "นางสาวปิยะนันท์ ขยันยิ่ง", score: 64, grade: "C" },
+    { id: "6605", name: "นายปกรณ์ รักดี", score: 81, grade: "A" },
+    { id: "6606", name: "นางสาววรัญญา มีสุข", score: 55, grade: "D" }
+];
+function processStudentData() {
+
+    const tableBody = document.getElementById('studentTableBody');
+
+    const tableRows = students.map(student => {
+        let gradeStyle = student.grade === 'A' ? `<span class="badge-a">A</span>` : student.grade;
+        return `
+            <tr>
+                <td>${student.id}</td>
+                <td><strong>${student.name}</strong></td>
+                <td>${student.score}</td>
+                <td>${gradeStyle}</td>
+            </tr>
+        `;
+    });
+    tableBody.innerHTML = tableRows.join('');
+    const totalScore = students.reduce((sum, student) => sum + student.score, 0);
+    const averageScore = totalScore / students.length;
+    document.getElementById('avgScore').innerText = averageScore.toFixed(2);
+
+    const gradeAStudents = students.filter(student => student.grade === 'A');
+
+    const gradeANames = gradeAStudents.map(student => student.name).join(', ');
+    document.getElementById('gradeAList').innerText = gradeANames || "ไม่มี";
+}
+window.onload = processStudentData;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 6.2: ระบบกรองรายการสินค้า</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            margin: 40px;
+            color: #334155;
+        }
+        .container {
+            max-width: 700px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin: 0 auto;
+        }
+        h2 {
+            text-align: center;
+            color: #1e293b;
+            margin-bottom: 25px;
+        }
+        .filter-section {
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        label {
+            font-weight: bold;
+            color: #475569;
+            white-space: nowrap;
+        }
+        select {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            background-color: white;
+        }
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        .product-table th, .product-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .product-table th {
+            background-color: #0f172a;
+            color: white;
+            font-weight: 600;
+        }
+        .product-table tr:hover {
+            background-color: #f8fafc;
+        }
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .badge-clothes { background-color: #dbeafe; color: #1e40af; }
+        .badge-device { background-color: #fef3c7; color: #92400e; }
+        .badge-food { background-color: #d1fae5; color: #065f46; }
+        
+        .stock-out { color: #ef4444; font-weight: bold; }
+        .no-data { text-align: center; color: #94a3b8; padding: 20px !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>📦 ระบบแสดงและกรองรายการสินค้า (Lab 6_2)</h2>
+    
+    <div class="filter-section">
+        <label for="categoryFilter">🔍 กรองหมวดหมู่สินค้า:</label>
+        <select id="categoryFilter" onchange="filterProducts()">
+            <option value="all">🌐 แสดงสินค้าทั้งหมด</option>
+            <option value="clothes">👕 เสื้อผ้า</option>
+            <option value="device">💻 อุปกรณ์ไอที</option>
+            <option value="food">🍏 อาหารและเครื่องดื่ม</option>
+        </select>
+    </div>
+
+    <table class="product-table">
+        <thead>
+            <tr>
+                <th>ชื่อสินค้า</th>
+                <th>หมวดหมู่</th>
+                <th>ราคา</th>
+                <th>สินค้าคงเหลือ (สต็อก)</th>
+            </tr>
+        </thead>
+        <tbody id="productDisplay">
+            </tbody>
+    </table>
+</div>
+
+<script>
+const products = [
+    { name: "เสื้อยืด Oversize วินเทจ", category: "clothes", price: 350, stock: 12 },
+    { name: "กางเกงคาร์โก้ขายาว", category: "clothes", price: 590, stock: 8 },
+    { name: "เมาส์ไร้สายแบบ Ergonomic", category: "device", price: 1290, stock: 5 },
+    { name: "คีย์บอร์ดกลไก Mechanical", category: "device", price: 2450, stock: 0 }, // สต็อกหมด
+    { name: "เมล็ดกาแฟคั่วกลาง 250g", category: "food", price: 280, stock: 20 },
+    { name: "ชาเขียวมัทฉะออร์แกนิก", category: "food", price: 150, stock: 15 },
+    { name: "เสื้อกันหนาวมีฮู้ด", category: "clothes", price: 790, stock: 4 }
+];
+function getCategoryBadge(category) {
+    if (category === 'clothes') return '<span class="badge badge-clothes">เสื้อผ้า</span>';
+    if (category === 'device') return '<span class="badge badge-device">อุปกรณ์</span>';
+    if (category === 'food') return '<span class="badge badge-food">อาหาร</span>';
+    return category;
+}
+
+function displayTable(items) {
+    const tbody = document.getElementById('productDisplay');
+    
+    if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="no-data">ไม่พบข้อมูลสินค้าในหมวดหมู่นี้</td></tr>`;
+        return;
+    }
+    
+    let html = '';
+    items.forEach(item => {
+        let stockText = item.stock > 0 ? `${item.stock} ชิ้น` : `<span class="stock-out">สินค้าหมด</span>`;
+        html += `
+            <tr>
+                <td><strong>${item.name}</strong></td>
+                <td>${getCategoryBadge(item.category)}</td>
+                <td>${item.price.toLocaleString()} บาท</td>
+                <td>${stockText}</td>
+            </tr>
+        `;
+    });
+    tbody.innerHTML = html;
+}
+function filterProducts() {
+    const selectedCategory = document.getElementById('categoryFilter').value;
+    let filteredList = [];
+
+    if (selectedCategory === "all") {
+        filteredList = products;
+    } else if (selectedCategory === "clothes") {
+        filteredList = products.filter(item => item.category === "clothes");
+    } else if (selectedCategory === "device") {
+        filteredList = products.filter(item => item.category === "device");
+    } else if (selectedCategory === "food") {
+        filteredList = products.filter(item => item.category === "food");
+    }
+
+    displayTable(filteredList);
+}
+window.onload = function() {
+    displayTable(products);
+};
+</script>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 4.1b: หน้าแสดงข้อมูลที่บันทึก</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+            padding: 30px;
+        }
+        body.light { background-color: #ffffff; color: #333333; }
+        body.dark { background-color: #222222; color: #ffffff; }
+
+        .display-box {
+            max-width: 450px;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 0 auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border: 1px solid #ddd;
+        }
+        body.light .display-box { background-color: #f9f9f9; }
+        body.dark .display-box { background-color: #333333; border-color: #555; }
+
+        h2 { text-align: center; margin-top: 0; }
+        .data-row { margin-bottom: 12px; font-size: 16px; }
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        
+        button {
+            flex: 1; padding: 10px; border: none; border-radius: 4px; 
+            cursor: pointer; font-weight: bold; font-size: 14px;
+        }
+        .btn-theme { background-color: #17a2b8; color: white; }
+        .btn-clear { background-color: #dc3545; color: white; }
+        .btn-back { background-color: #6c757d; color: white; display: block; text-align: center; text-decoration: none; padding: 10px; border-radius: 4px; margin-top: 10px; font-weight: bold; font-size: 14px;}
+        
+        button:hover, .btn-back:hover { opacity: 0.9; }
+    </style>
+</head>
+<body class="light"> <div class="display-box">
+    <h2>ข้อมูลส่วนตัวที่บันทึกไว้ (Lab 4_1b)</h2>
+    <hr>
+    
+    <div class="data-row"><strong>ชื่อ-นามสกุล:</strong> <span id="showName">ไม่มีข้อมูล</span></div>
+    <div class="data-row"><strong>อีเมล:</strong> <span id="showEmail">ไม่มีข้อมูล</span></div>
+    <div class="data-row"><strong>เบอร์โทรศัพท์:</strong> <span id="showPhone">ไม่มีข้อมูล</span></div>
+    <div class="data-row"><strong>Theme ที่ใช้ปัจจุบัน:</strong> <span id="showTheme">Light</span></div>
+
+    <div class="btn-group">
+        <button class="btn-theme" onclick="toggleTheme()">สลับ Theme</button>
+        <button class="btn-clear" onclick="clearData()">ล้างข้อมูล</button>
+    </div>
+    
+    <a href="lab4_1a.html" class="btn-back">กลับไปหน้าฟอร์ม</a>
+</div>
+
+<script>
+    function loadUserData() {
+        let name = localStorage.getItem('userData_name');
+        let email = localStorage.getItem('userData_email');
+        let phone = localStorage.getItem('userData_phone');
+        let theme = localStorage.getItem('userData_theme') || 'light';
+        if(name) document.getElementById('showName').innerText = name;
+        if(email) document.getElementById('showEmail').innerText = email;
+        if(phone) document.getElementById('showPhone').innerText = phone;
+        document.getElementById('showTheme').innerText = theme === 'light' ? 'Light Theme ☀️' : 'Dark Theme 🌙';
+
+        document.body.className = theme;
+    }
+    function toggleTheme() {
+        let currentTheme = localStorage.getItem('userData_theme') || 'light';
+        let newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        
+        localStorage.setItem('userData_theme', newTheme);
+        loadUserData();
+    }
+
+    function clearData() {
+        if(confirm('คุณแน่ใจหรือไม่ว่าต้องการล้างข้อมูลทั้งหมด?')) {
+            localStorage.removeItem('userData_name');
+            localStorage.removeItem('userData_email');
+            localStorage.removeItem('userData_phone');
+            localStorage.removeItem('userData_theme');
+            
+            alert('ล้างข้อมูลเรียบร้อยแล้ว!');
+            window.location.reload();
+        }
+    }
+    window.onload = loadUserData;
+</script>
+
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 8.1: ระบบคำนวณสินเชื่อ</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            margin: 40px;
+            color: #334155;
+        }
+        .container {
+            max-width: 800px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin: 0 auto;
+        }
+        h2 { text-align: center; color: #0f172a; margin-bottom: 25px; }
+        .loan-form {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full-width { grid-column: span 3; margin-top: 10px; }
+        label { font-weight: bold; margin-bottom: 6px; color: #475569; font-size: 14px; }
+        input { padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px; }
+        
+        button {
+            padding: 12px;
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background-color: #1d4ed8; }
+        .summary-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+            display: none;
+        }
+        .card {
+            background: #f0fdf4;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #10b981;
+        }
+        .card.interest {
+            background: #fef3c7;
+            border-left-color: #f59e0b;
+        }
+        .card-title { font-size: 13px; color: #64748b; margin-bottom: 5px; }
+        .card-value { font-size: 22px; font-weight: bold; color: #0f172a; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; display: none; }
+        th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th:nth-child(1), td:nth-child(1) { text-align: center; } /* งวดที่ */
+        th { background-color: #0f172a; color: white; font-weight: 500; }
+        tr:hover { background-color: #f8fafc; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🏦 ระบบคำนวณสินเชื่อการผ่อนชำระ (Lab 8_1)</h2>
+    
+    <div class="loan-form">
+        <div class="form-group">
+            <label for="loanAmount">💰 จำนวนเงินกู้ (บาท):</label>
+            <input type="number" id="loanAmount" value="100000" min="1" required>
+        </div>
+        <div class="form-group">
+            <label for="interestRate">📈 อัตราดอกเบี้ยต่อปี (%):</label>
+            <input type="number" id="interestRate" value="5" min="0" step="0.1" required>
+        </div>
+        <div class="form-group">
+            <label for="months">📅 ระยะเวลาผ่อน (เดือน):</label>
+            <input type="number" id="months" value="12" min="1" required>
+        </div>
+        <div class="form-group full-width">
+            <button onclick="calculateLoan()">📊 คำนวณตารางผ่อนชำระ</button>
+        </div>
+    </div>
+
+    <div class="summary-box" id="summaryBox">
+        <div class="card">
+            <div class="card-title">💵 ยอดรวมที่ต้องจ่ายรวมทั้งสิ้น (เงินต้น + ดอกเบี้ย)</div>
+            <div class="card-value"><span id="sumTotal">0.00</span> บาท</div>
+        </div>
+        <div class="card interest">
+            <div class="card-title">💸 ยอดรวมเฉพาะดอกเบี้ยทั้งหมด</div>
+            <div class="card-value"><span id="sumInterest">0.00</span> บาท</div>
+        </div>
+    </div>
+
+    <table id="loanTable">
+        <thead>
+            <tr>
+                <th>งวดที่</th>
+                <th>ค่างวดต่อเดือน</th>
+                <th>ดอกเบี้ยในงวด</th>
+                <th>เงินต้นที่ลดลง</th>
+                <th>เงินต้นคงเหลือ</th>
+            </tr>
+        </thead>
+        <tbody id="loanTableBody">
+            </tbody>
+    </table>
+</div>
+
+<script>
+function calculateLoan() {
+    const principalInput = parseFloat(document.getElementById('loanAmount').value);
+    const annualRateInput = parseFloat(document.getElementById('interestRate').value);
+    const totalMonths = parseInt(document.getElementById('months').value);
+    if (isNaN(principalInput) || isNaN(annualRateInput) || isNaN(totalMonths) || principalInput <= 0) {
+        alert("กรุณากรอกข้อมูลตัวเลขให้ถูกต้องครบถ้วน");
+        return;
+    }
+    const monthlyRate = (annualRateInput / 100) / 12;
+    let monthlyPayment = 0;
+    
+    if (monthlyRate === 0) {
+        monthlyPayment = principalInput / totalMonths;
+    } else {
+        monthlyPayment = (principalInput * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / (Math.pow(1 + monthlyRate, totalMonths) - 1);
+    }
+
+    let remainingPrincipal = principalInput;
+    let totalInterestPaid = 0;
+    let totalPaidSum = 0;
+    let tableHtml = "";
+    for (let i = 1; i <= totalMonths; i++) {
+        let interestForMonth = remainingPrincipal * monthlyRate;
+        let principalForMonth = monthlyPayment - interestForMonth;
+        if (i === totalMonths) {
+            principalForMonth = remainingPrincipal;
+            monthlyPayment = principalForMonth + interestForMonth;
+            remainingPrincipal = 0;
+        } else {
+            remainingPrincipal -= principalForMonth;
+        }
+        totalInterestPaid += interestForMonth;
+        totalPaidSum += monthlyPayment;
+        tableHtml += `
+            <tr>
+                <td>${i}</td>
+                <td>${monthlyPayment.toFixed(2)}</td>
+                <td>${interestForMonth.toFixed(2)}</td>
+                <td>${principalForMonth.toFixed(2)}</td>
+                <td>${remainingPrincipal.toFixed(2)}</td>
+            </tr>
+        `;
+    }
+    document.getElementById('loanTableBody').innerHTML = tableHtml;
+    document.getElementById('sumTotal').innerText = totalPaidSum.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById('sumInterest').innerText = totalInterestPaid.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    document.getElementById('summaryBox').style.display = 'grid';
+    document.getElementById('loanTable').style.display = 'table';
+}
+</script>
+
+</body>
+</html>

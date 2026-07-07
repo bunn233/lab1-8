@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Lab1_5 LocalStorage</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:40px;
+}
+input{
+    width:250px;
+    padding:8px;
+    margin-bottom:10px;
+}
+button{
+    padding:8px 15px;
+    margin-right:10px;
+}
+table{
+    margin-top:20px;
+    border-collapse:collapse;
+}
+th,td{
+    border:1px solid #000;
+    padding:8px 15px;
+}
+</style>
+
+</head>
+<body>
+
+<h2>ฟอร์มสมัครสมาชิก</h2>
+
+<form onsubmit="return validateForm()">
+
+ชื่อ<br>
+<input type="text" id="name"><br>
+
+อีเมล<br>
+<input type="text" id="email"><br>
+
+เบอร์โทร<br>
+<input type="text" id="phone"><br>
+
+รหัสผ่าน<br>
+<input type="password" id="password"><br>
+
+<button type="submit">สมัครสมาชิก</button>
+<button type="button" onclick="clearStorage()">ลบข้อมูลทั้งหมด</button>
+
+</form>
+
+<h2>ข้อมูลสมาชิก</h2>
+
+<table>
+<thead>
+<tr>
+<th>ชื่อ</th>
+<th>อีเมล</th>
+<th>เบอร์โทร</th>
+</tr>
+</thead>
+
+<tbody id="userList">
+
+</tbody>
+
+</table>
+
+<script>
+
+function validateForm(){
+
+    let name = document.getElementById("name").value.trim();
+    let email = document.getElementById("email").value.trim();
+    let phone = document.getElementById("phone").value.trim();
+    let password = document.getElementById("password").value;
+
+    let errors=[];
+
+    if(name==""){
+        errors.push("กรุณากรอกชื่อ");
+    }
+
+    if(email=="" || !email.includes("@")){
+        errors.push("กรุณากรอกอีเมลให้ถูกต้อง");
+    }
+
+    if(!/^\d{10}$/.test(phone)){
+        errors.push("กรุณากรอกเบอร์โทร 10 หลัก");
+    }
+
+    if(password.length<6){
+        errors.push("รหัสผ่านต้องมีอย่างน้อย 6 ตัว");
+    }
+
+    if(errors.length>0){
+        alert(errors.join("\n"));
+        return false;
+    }
+
+    alert("สมัครสมาชิกสำเร็จ");
+
+    saveToLocalStorage({
+        name:name,
+        email:email,
+        phone:phone,
+        password:password
+    });
+
+    document.querySelector("form").reset();
+
+    return false;
+}
+
+
+function saveToLocalStorage(user){
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    users.push(user);
+
+    localStorage.setItem("users",JSON.stringify(users));
+
+    displayUsers();
+
+}
+
+
+function displayUsers(){
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    let html="";
+
+    users.forEach(function(user){
+
+        html += `
+        <tr>
+            <td>${user.name}</td>
+            <td>${user.email}</td>
+            <td>${user.phone}</td>
+        </tr>
+        `;
+
+    });
+
+    document.getElementById("userList").innerHTML = html;
+
+}
+
+
+function clearStorage(){
+
+    localStorage.removeItem("users");
+
+    displayUsers();
+
+    alert("ลบข้อมูลเรียบร้อย");
+
+}
+
+
+displayUsers();
+
+</script>
+
+</body>
+</html>

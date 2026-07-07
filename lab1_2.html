@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab1_2</title>
+</head>
+<body>
+
+<h3>1. คำนวณพื้นที่วงกลม</h3>
+<pre>
+BEGIN
+    INPUT radius
+    SET PI = 3.14159
+    SET area = PI * radius * radius
+    OUTPUT "Area =", area
+END
+</pre>
+
+<h3>2. คำนวณเกรด</h3>
+<pre>
+BEGIN
+    INPUT score
+
+    IF score >= 80 THEN
+        grade = "A"
+    ELSE IF score >= 70 THEN
+        grade = "B"
+    ELSE IF score >= 60 THEN
+        grade = "C"
+    ELSE IF score >= 50 THEN
+        grade = "D"
+    ELSE
+        grade = "F"
+    END IF
+
+    OUTPUT "Grade =", grade
+END
+</pre>
+
+<h3>3. หาค่าสูงสุดใน 3 จำนวน</h3>
+<pre>
+BEGIN
+    INPUT num1
+    INPUT num2
+    INPUT num3
+
+    max = num1
+
+    IF num2 > max THEN
+        max = num2
+    END IF
+
+    IF num3 > max THEN
+        max = num3
+    END IF
+
+    OUTPUT "Maximum =", max
+END
+</pre>
+
+</body>
+</html>

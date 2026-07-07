@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 7.2: ระบบนำเข้าและส่งออกข้อมูล (JSON)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f1f5f9;
+            margin: 40px;
+            color: #334155;
+        }
+        .container {
+            max-width: 800px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin: 0 auto;
+        }
+        h2 { text-align: center; color: #0f172a; margin-bottom: 25px; }
+        
+        .io-zone {
+            display: flex;
+            gap: 15px;
+            background: #f8fafc;
+            padding: 20px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-export { background-color: #10b981; color: white; }
+        .btn-export:hover { background-color: #059669; }
+        
+        .file-label {
+            background-color: #3b82f6;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .file-label:hover { background-color: #2563eb; }
+        input[type="file"] { display: none; }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .dash-card {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border-top: 4px solid #64748b;
+            text-align: center;
+        }
+        .dash-card.primary { border-top-color: #3b82f6; }
+        .dash-card.warning { border-top-color: #f59e0b; }
+        .dash-title { font-size: 13px; color: #64748b; margin-bottom: 5px; }
+        .dash-value { font-size: 20px; font-weight: bold; color: #0f172a; }
+
+        /* สไตล์ตาราง */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: #0f172a; color: white; }
+        tr:hover { background-color: #f8fafc; }
+        .status-badge { padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .status-active { background-color: #d1fae5; color: #065f46; }
+        .status-inactive { background-color: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>⚙️ ระบบนำเข้า/ส่งออกข้อมูลพนักงาน (Lab 7_2)</h2>
+    
+    <div class="io-zone">
+        <div>
+            <span style="font-weight: 500;">📤 ส่งออกข้อมูลปัจจุบัน:</span>
+            <button class="btn btn-export" onclick="exportJSON()">Export เป็นไฟล์ JSON</button>
+        </div>
+        <div>
+            <span style="font-weight: 500;">📥 นำเข้าข้อมูลใหม่:</span>
+            <label class="file-label" for="importFile">เลือกไฟล์ JSON...</label>
+            <input type="file" id="importFile" accept=".json" onchange="importJSON(event)">
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="dash-card">
+            <div class="dash-title">👥 จำนวนพนักงานทั้งหมด (forEach)</div>
+            <div class="dash-value" id="totalEmp">0 คน</div>
+        </div>
+        <div class="dash-card primary">
+            <div class="dash-title">💰 งบประมาณเงินเดือนรวม (reduce)</div>
+            <div class="dash-value" id="totalSalary">0 บาท</div>
+        </div>
+        <div class="dash-card warning">
+            <div class="dash-title">🔥 พนักงานตำแหน่ง Manager (filter)</div>
+            <div class="dash-value" id="totalManager">0 คน</div>
+        </div>
+    </div>
+
+    <h3>รายชื่อพนักงานที่กำลังปฏิบัติงาน</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>รหัส</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>ตำแหน่ง</th>
+                <th>เงินเดือน</th>
+                <th>สถานะ</th>
+            </tr>
+        </thead>
+        <tbody id="employeeTableBody">
+            </tbody>
+    </table>
+</div>
+
+<script>
+let employees = [
+    { id: "E01", name: "นายสมศักดิ์ รักงาน", role: "Manager", salary: 55000, active: true },
+    { id: "E02", name: "นางสาววิภาดา เรียนรู้", role: "Developer", salary: 38000, active: true },
+    { id: "E03", name: "นายอานนท์ มั่นคง", role: "Designer", salary: 32000, active: false },
+    { id: "E04", name: "นางสาวนภา ใจดี", role: "Manager", salary: 60000, active: true },
+    { id: "E05", name: "นายชาตรี กล้าหาญ", role: "Developer", salary: 28000, active: true }
+];
+
+function updateDashboardAndTable() {
+    let count = 0;
+    employees.forEach(() => {
+        count++;
+    });
+    document.getElementById('totalEmp').innerText = count + " คน";
+    const managers = employees.filter(emp => emp.role === "Manager");
+    document.getElementById('totalManager').innerText = managers.length + " คน";
+    const sumSalary = employees.reduce((total, emp) => total + emp.salary, 0);
+    document.getElementById('totalSalary').innerText = sumSalary.toLocaleString() + " บาท";
+    const tableBody = document.getElementById('employeeTableBody');
+    const rowsHtml = employees.map(emp => {
+        let statusBadge = emp.active 
+            ? `<span class="status-badge status-active">Active</span>` 
+            : `<span class="status-badge status-inactive">Inactive</span>`;
+        return `
+            <tr>
+                <td>${emp.id}</td>
+                <td><strong>${emp.name}</strong></td>
+                <td>${emp.role}</td>
+                <td>${emp.salary.toLocaleString()} บาท</td>
+                <td>${statusBadge}</td>
+            </tr>
+        `;
+    });
+    tableBody.innerHTML = rowsHtml.join('');
+}
+function exportJSON() {
+    const jsonString = JSON.stringify(employees, null, 2);
+    const blob = new Blob([jsonString], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "employees_data.json";
+    link.click();
+    URL.revokeObjectURL(url);
+}
+
+function importJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const importedData = JSON.parse(e.target.result);
+            
+            if (Array.isArray(importedData)) {
+                employees = importedData;
+                updateDashboardAndTable();
+                alert("นำเข้าข้อมูลจากไฟล์ JSON สำเร็จแล้ว!");
+            } else {
+                alert("รูปแบบข้อมูลในไฟล์ JSON ไม่ถูกต้อง (ต้องเป็น Array ของ Object)");
+            }
+        } catch (error) {
+            alert("ไม่สามารถอ่านไฟล์นี้ได้ กรุณาตรวจสอบว่าเป็นไฟล์ JSON ที่ถูกต้อง");
+        }
+    };
+    reader.readAsText(file);
+}
+window.onload = updateDashboardAndTable;
+</script>
+
+</body>
+</html>

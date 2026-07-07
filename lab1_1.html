@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab1_1</title>
+</head>
+<body>
+<div id="output"></div>
+
+<script>
+    let studentName = "Jay M. Lee";
+    let studentAge = 19;
+    let isGraduated = false;
+    let scores = [85, 90, 78];
+    let student = {
+        id: "68001234",
+        name: studentName,
+        age: studentAge,
+        grade: "A"
+    };
+    console.log("Name:", studentName);
+    console.log("Age:", studentAge);
+    console.log("Graduated:", isGraduated);
+    console.log("Scores:", scores);
+    console.log("Student:", student);
+    let average = scores.reduce((a, b) => a + b, 0) / scores.length;
+    document.getElementById("output").innerHTML = `
+        <b>Name:</b> ${studentName}<br>
+        <b>Age:</b> ${studentAge}<br>
+        <b>Graduated:</b> ${isGraduated}<br>
+        <b>Scores:</b> ${scores.join(", ")}<br>
+        <b>Average:</b> ${average.toFixed(2)}<br><br>
+    `;
+    let num1 = parseInt("123");
+    let num2 = parseFloat("45.67");
+    let text = String(999);
+    console.log("parseInt:", num1);
+    console.log("parseFloat:", num2);
+    console.log("String:", text);
+</script>
+
+</body>
+</html>

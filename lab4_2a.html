@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 4.2a: ฟอร์มเลือกสินค้า</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f9fa; padding: 30px; }
+        .shop-container { max-width: 450px; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin: 0 auto; }
+        h2 { text-align: center; color: #2b3e50; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; color: #495057; }
+        select, input[type="number"] { width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 5px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        button:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+
+<div class="shop-container">
+    <h2>ร้านค้าออนไลน์ชั่วคราว (Lab 4_2a)</h2>
+    <form id="cartForm">
+        <div class="form-group">
+            <label for="product">เลือกสินค้าที่ต้องการซื้อ:</label>
+            <select id="product">
+                <option value="เสื้อยืด คอลเลกชันใหม่" data-price="350">👕 เสื้อยืด - 350 บาท</option>
+                <option value="กางเกงยีนส์ขาเดฟ" data-price="790">👖 กางเกงยีนส์ - 790 บาท</option>
+                <option value="รองเท้าผ้าใบสปอร์ต" data-price="1200">👟 รองเท้าผ้าใบ - 1,200 บาท</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="quantity">จำนวน (ชิ้น):</label>
+            <input type="number" id="quantity" min="1" value="1" required>
+        </div>
+
+        <button type="submit">🛒 ใส่ตะกร้าสินค้า</button>
+    </form>
+</div>
+
+<script>
+    document.getElementById('cartForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        let productSelect = document.getElementById('product');
+        let productName = productSelect.value;
+        let productPrice = parseFloat(productSelect.options[productSelect.selectedIndex].getAttribute('data-price'));
+        let quantity = parseInt(document.getElementById('quantity').value);
+
+        sessionStorage.setItem('cart_productName', productName);
+        sessionStorage.setItem('cart_price', productPrice);
+        sessionStorage.setItem('cart_quantity', quantity);
+
+        alert('เพิ่มสินค้าลงตะกร้าชั่วคราวแล้ว!');
+        window.location.href = 'lab4_2b.html';
+    });
+</script>
+
+</body>
+</html>
